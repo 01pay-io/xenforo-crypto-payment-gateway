@@ -1,0 +1,8 @@
+{
+    "src/addons/OnePay/Payment/Payment/OnePay.php": "54ea9fa3b7131235f5088060ce7c55601f6d8762b5f4a0475db80408a271f8e8",
+    "src/addons/OnePay/Payment/Setup.php": "9755c9dd1ba3ee683a4b1a69cbbf70809a36cfef4ef6774914a272f1acd0637f",
+    "src/addons/OnePay/Payment/_data/templates.xml": "c2bb6bde8083048b41e8b30d58112eefb3d00eb2e0ff84361f477d9b9126f741",
+    "src/addons/OnePay/Payment/addon.json": "527fe4604bc8f47cdef97d7742b4b9b5c99f2df58a963e1f627a0909cf516e6f",
+    "src/addons/OnePay/Payment/lib/OnePayLite.php": "7a41a858eb73c13d46ccf8aac97d252563de43e2016e1a8fc2ff6da9f2016a41",
+    "src/addons/OnePay/Payment/lib/OnePayOrder.php": "82226b6c606bbf4034639056be07de47d4acc7f8dd155e881808babaa75b5a1b"
+}

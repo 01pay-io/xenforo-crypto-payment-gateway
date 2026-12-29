@@ -1,0 +1,18 @@
+{
+    "legacy_addon_id": "",
+    "title": "01Pay \u2014 Crypto Payments",
+    "description": "Accept USDT, USDC, BTC, ETH, TON, SOL and other coins for user upgrades and other purchases. The buyer picks the coin on the 01Pay page.",
+    "version_id": 1060070,
+    "version_string": "1.6.0",
+    "dev": "01Pay",
+    "dev_url": "https://01pay.io/",
+    "faq_url": "https://01pay.io/integrations/xenforo/",
+    "support_url": "",
+    "extra_urls": [],
+    "require": {
+        "XF": [2020070, "XenForo 2.2.0+"],
+        "php": ["7.4.0", "PHP 7.4.0+"],
+        "php-ext/curl": ["*", "cURL"]
+    },
+    "icon": "fa-coins"
+}

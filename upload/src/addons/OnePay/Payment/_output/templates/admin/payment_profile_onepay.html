@@ -1,0 +1,13 @@
+<xf:textboxrow name="options[base_url]" value="{{ $profile.options.base_url ?: 'https://app.01pay.io' }}" label="01Pay address" />
+
+<xf:textboxrow name="options[api_key]" value="{$profile.options.api_key}" type="password" autocomplete="off"
+	label="API key"
+	explain="01Pay dashboard → API keys. Scopes: &quot;Create invoices&quot; and &quot;Read invoices&quot; only." />
+
+<xf:textboxrow name="options[webhook_secret]" value="{$profile.options.webhook_secret}" type="password" autocomplete="off"
+	label="Webhook secret"
+	explain="01Pay dashboard → Webhooks → signing secret. For a test key, the secret shown with that key." />
+
+<xf:textboxrow name="options[usd_rate]" value="{$profile.options.usd_rate}"
+	label="USD per 1 unit of currency"
+	explain="Only if you sell in a currency other than USD, for example 1.08 for EUR. Empty: only USD purchases can be paid." />
