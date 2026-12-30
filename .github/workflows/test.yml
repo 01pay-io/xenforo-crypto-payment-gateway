@@ -10,6 +10,6 @@ jobs:
         php: ["7.4", "8.4"]
     container: php:${{ matrix.php }}-cli
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
       - run: php tests/test.php
