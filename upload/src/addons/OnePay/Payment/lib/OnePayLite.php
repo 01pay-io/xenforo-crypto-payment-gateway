@@ -31,7 +31,24 @@ if (!class_exists('OnePay_Lite', false)) {
         /** A merchant order id the API accepts: letters, digits and . : - # / _ ; at most 100. */
         public static function orderId($prefix, $id) { return substr(preg_replace('/[^\w.:\-#\/]/', '', $prefix . $id), 0, 100); }
 
-        public function createCheckout(array $body) { return $this->call('POST', '/v1/checkouts', $body); }
+        /**
+         * Endings of the order id, tried in turn: a checkout that can no longer be paid keeps its id. Several numbers, then this
+         * day, hour and minute, so that an invoice opened many days in a row never runs out of them.
+         */
+        public static function tries($from)
+        {
+            $out = array('');
+            for ($n = $from; $n < $from + 5; $n++) $out[] = '-r' . $n;
+            foreach (array(86400, 3600, 60) as $s) $out[] = '-r' . (int)floor(time() / $s);
+            return $out;
+        }
+
+        public function createCheckout(array $body)
+        {
+            // As text: with some php.ini settings json_encode turns 19.99 into 19.989999999999998.
+            $body['amount_usd'] = number_format((float)$body['amount_usd'], 2, '.', '');
+            return $this->call('POST', '/v1/checkouts', $body);
+        }
 
         public function getCheckout($id)
         {
@@ -68,7 +85,7 @@ if (!class_exists('OnePay_Lite', false)) {
             $ch = curl_init($this->base . $path);
             $buf = '';
             $h = array('Authorization: Bearer ' . $this->key, 'Accept: application/json', 'User-Agent: 01pay-php-plugin/1.0');
-            if ($body !== null) { $h[] = 'Content-Type: application/json'; curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body)); }
+            if ($body !== null) { $h[] = 'Content-Type: application/json'; curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_INVALID_UTF8_SUBSTITUTE)); }
             curl_setopt_array($ch, array(
                 CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $h, CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 20,

@@ -40,9 +40,9 @@ if (!class_exists('OnePay_Order', false)) {
                 $extra['description'] = function_exists('mb_substr') ? mb_substr($extra['description'], 0, 200, 'UTF-8') : substr($extra['description'], 0, 200);
             }
             $extra = array_filter($extra, 'strlen');
-            for ($n = 1; $n <= 20; $n++) {
+            foreach (OnePay_Lite::tries(2) as $end) {
                 try {
-                    $c = $api->createCheckout(array('order_id' => $base . ($n > 1 ? '-r' . $n : ''), 'amount_usd' => $usd) + $extra);
+                    $c = $api->createCheckout(array('order_id' => $base . $end, 'amount_usd' => $usd) + $extra);
                 } catch (RuntimeException $e) {
                     if ($e->getCode() === 409) continue; // opened earlier at another exchange rate
                     throw $e;
@@ -51,6 +51,16 @@ if (!class_exists('OnePay_Order', false)) {
             }
             throw new RuntimeException('Too many expired payments for this order.');
         }
+
+        /**
+         * The order as 01Pay knows it: its number and a mark made of something only this order has (its random code or the
+         * moment it was created). Order numbers start again in a reinstalled shop, and two shops may share an account:
+         * without the mark an old paid checkout with the same number and total would pay a new order.
+         */
+        public static function ref($id, $own) { return $id . 'x' . substr(hash('sha256', 'onepay:' . $own), 0, 10); }
+
+        /** Is this the order's own checkout? Those opened before the marks came carry the bare number. */
+        public static function same($found, $ref) { return (string)$found === (string)$ref || (string)$found === strstr((string)$ref, 'x', true); }
 
         /** "<prefix><order>-<cents>[-rN]" → array(order, cents), or null when the order id is not from this shop. */
         public static function parse($prefix, $orderId)
@@ -63,7 +73,7 @@ if (!class_exists('OnePay_Order', false)) {
         {
             if (!OnePay_Lite::isPaid($c)) return false;
             $p = self::parse($prefix, isset($c['order_id']) ? $c['order_id'] : '');
-            if (!$p || $p[0] !== (string)$id || $p[1] !== (int)round((float)$total * 100)) return false;
+            if (!$p || !self::same($p[0], $id) || $p[1] !== (int)round((float)$total * 100)) return false;
             $usd = self::usd($total, $currency, $rate);
             if ($usd === null) return false;
             // USD: to the cent. Another currency: the shop may have edited its rate since the checkout was opened.

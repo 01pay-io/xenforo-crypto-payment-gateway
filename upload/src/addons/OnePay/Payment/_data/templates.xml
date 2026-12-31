@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="payment_profile_onepay" version_id="1060070" version_string="1.6.0"><![CDATA[<xf:textboxrow name="options[base_url]" value="{{ $profile.options.base_url ?: 'https://app.01pay.io' }}" label="01Pay address" />
+  <template type="admin" title="payment_profile_onepay" version_id="1060170" version_string="1.6.1"><![CDATA[<xf:textboxrow name="options[base_url]" value="{{ $profile.options.base_url ?: 'https://app.01pay.io' }}" label="01Pay address" />
 
 <xf:textboxrow name="options[api_key]" value="{$profile.options.api_key}" type="password" autocomplete="off"
 	label="API key"
