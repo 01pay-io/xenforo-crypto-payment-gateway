@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
-  <template type="admin" title="payment_profile_onepay" version_id="1060170" version_string="1.6.1"><![CDATA[<xf:textboxrow name="options[base_url]" value="{{ $profile.options.base_url ?: 'https://app.01pay.io' }}" label="01Pay address" />
+  <template type="admin" title="payment_profile_onepay" version_id="1070070" version_string="1.7.0"><![CDATA[<xf:textboxrow name="options[base_url]" value="{{ $profile.options.base_url ?: 'https://app.01pay.io' }}" label="01Pay address" />
 
 <xf:textboxrow name="options[api_key]" value="{$profile.options.api_key}" type="password" autocomplete="off"
 	label="API key"
@@ -12,5 +12,5 @@
 
 <xf:textboxrow name="options[usd_rate]" value="{$profile.options.usd_rate}"
 	label="USD per 1 unit of currency"
-	explain="Only if you sell in a currency other than USD, for example 1.08 for EUR. Empty: only USD purchases can be paid." />]]></template>
+	explain="Leave empty: 01Pay converts your prices itself at the current rate. Enter a number only to use your own rate, for example 1.08 for EUR." />]]></template>
 </templates>

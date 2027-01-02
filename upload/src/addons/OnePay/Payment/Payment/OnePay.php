@@ -69,7 +69,7 @@ class OnePay extends AbstractProvider
 
 	public function verifyCurrency(PaymentProfile $paymentProfile, $currencyCode)
 	{
-		return \OnePay_Order::usd(1000, $currencyCode, $paymentProfile->options['usd_rate'] ?? '') !== null;
+		return \OnePay_Order::price(1000, $currencyCode, $paymentProfile->options['usd_rate'] ?? '') !== null;
 	}
 
 	public function supportsRecurring(PaymentProfile $paymentProfile, $unit, $amount, &$result = self::ERR_NO_RECURRING)
@@ -81,14 +81,14 @@ class OnePay extends AbstractProvider
 	public function initiatePayment(Controller $controller, PurchaseRequest $purchaseRequest, Purchase $purchase)
 	{
 		$options = $purchase->paymentProfile->options;
-		$usd = \OnePay_Order::usd($purchase->cost, $purchase->currency, $options['usd_rate'] ?? '');
+		$price = \OnePay_Order::price($purchase->cost, $purchase->currency, $options['usd_rate'] ?? '');
 		try
 		{
-			if ($usd === null)
+			if ($price === null)
 			{
-				throw new \RuntimeException('No USD rate for ' . $purchase->currency . '.');
+				throw new \RuntimeException('No rate for ' . $purchase->currency . '.');
 			}
-			$c = \OnePay_Order::open($this->api($options), self::PREFIX, $this->orderKey($purchaseRequest->request_key), $purchase->cost, $usd, [
+			$c = \OnePay_Order::open($this->api($options), self::PREFIX, $this->orderKey($purchaseRequest->request_key), $purchase->cost, $price, [
 				'description'  => (string) $purchase->title,
 				'success_url'  => (string) $purchase->returnUrl,
 				'cancel_url'   => (string) $purchase->cancelUrl,
@@ -188,6 +188,6 @@ class OnePay extends AbstractProvider
 	public function prepareLogData(CallbackState $state)
 	{
 		$c = $state->inputFiltered['checkout'] ?? null;
-		$state->logDetails = $c ? ['checkout' => $c['id'], 'status' => $c['status'], 'amount_usd' => $c['amount_usd'], 'payment' => \OnePay_Order::summary($c)] : [];
+		$state->logDetails = $c ? ['checkout' => $c['id'], 'status' => $c['status'], 'amount' => \OnePay_Order::money($c), 'payment' => \OnePay_Order::summary($c)] : [];
 	}
 }

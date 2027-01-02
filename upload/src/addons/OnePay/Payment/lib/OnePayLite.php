@@ -10,11 +10,13 @@ if (!class_exists('OnePay_Lite', false)) {
         const PAID = array('paid', 'overpaid');
         private $base;
         private $key;
+        private static $last;
 
         public function __construct($baseUrl, $apiKey)
         {
             $this->base = rtrim(trim((string)$baseUrl), '/');
             $this->key = trim((string)$apiKey);
+            self::$last = $this;
         }
 
         public static function validKey($k) { return (bool)preg_match('/^(?:01p|cg)_(live|test)_[A-Za-z0-9_-]{40}$/', trim((string)$k)); }
@@ -46,7 +48,7 @@ if (!class_exists('OnePay_Lite', false)) {
         public function createCheckout(array $body)
         {
             // As text: with some php.ini settings json_encode turns 19.99 into 19.989999999999998.
-            $body['amount_usd'] = number_format((float)$body['amount_usd'], 2, '.', '');
+            if (isset($body['amount_usd'])) $body['amount_usd'] = number_format((float)$body['amount_usd'], 2, '.', '');
             return $this->call('POST', '/v1/checkouts', $body);
         }
 
@@ -54,6 +56,20 @@ if (!class_exists('OnePay_Lite', false)) {
         {
             if (!preg_match('/^chk_[A-Za-z0-9]{20}$/', (string)$id)) throw new RuntimeException('bad checkout id');
             return $this->call('GET', '/v1/checkouts/' . $id);
+        }
+
+        /** Dollars for one unit of a currency by 01Pay's current rate; 0 when it is not known. */
+        public static function usdRate($currency)
+        {
+            try {
+                $a = self::$last ? self::$last->call('GET', '/v1/currencies') : array();
+            } catch (RuntimeException $e) {
+                return 0.0;
+            }
+            foreach (isset($a['items']) && is_array($a['items']) ? $a['items'] : array() as $i) {
+                if (isset($i['currency'], $i['usd']) && $i['currency'] === $currency) return (float)$i['usd'];
+            }
+            return 0.0;
         }
 
         public static function isPaid(array $c) { return in_array(isset($c['status']) ? $c['status'] : '', self::PAID, true); }

@@ -3,7 +3,7 @@ name: Bug
 about: Something does not work
 ---
 
-**Versions** (XenForo, PHP, this add-on: 1.6.1)
+**Versions** (XenForo, PHP, this add-on: 1.7.0)
 
 **What happens, and what you expected**
 
